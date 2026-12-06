@@ -12,7 +12,7 @@ The `check-nginx` probe requested `/` on port 80 every five seconds. Stopping NG
 
 I deployed `main.bicep` to `rg-p15-load-balancer` in East US 2 using Azure CLI from local PowerShell. The deployment returned `Succeeded`.
 
-![Successful Bicep deployment and assigned public IP](screenshots/01-deployment-succeeded.webp)
+![Successful Bicep deployment and assigned public IP](01-deployment-succeeded.webp)
 
 I used a separate `curl.exe` process for each request so each opened a fresh connection. The hostname in the response identified the backend that served it.
 
@@ -25,13 +25,13 @@ $url = "http://$((az network public-ip show -g $rg -n pip-p15-web --query ipAddr
 }
 ```
 
-![Baseline requests reaching both servers](screenshots/02-both-servers-responding.webp)
+![Baseline requests reaching both servers](02-both-servers-responding.webp)
 
 ## Troubleshooting the failure test
 
 My first Azure VM Run Command used nested quotes to stop NGINX and print the hostname. The Windows command wrapper returned a parsing error, and the traffic test was skipped. I retried with two separate script arguments and checked the service state directly.
 
-![Windows command parsing error](screenshots/03-command-error.png)
+![Windows command parsing error](03-command-error.png)
 
 ```powershell
 $rg = 'rg-p15-load-balancer'
@@ -40,7 +40,7 @@ az vm run-command invoke -g $rg -n web01 --command-id RunShellScript --scripts "
 
 Once the output showed `ActiveState=inactive`, I repeated the 12-request test. Every request succeeded and returned `web02`.
 
-![NGINX inactive on web01 and all requests reaching web02](screenshots/04-failover-to-web02.webp)
+![NGINX inactive on web01 and all requests reaching web02](04-failover-to-web02.webp)
 
 ## Recovery
 
@@ -56,10 +56,10 @@ NGINX reported `ActiveState=active`. I repeated the same test against the same I
 | NGINX stopped on web01 | 0 | 12 | 12/12 |
 | NGINX restarted on web01 | 6 | 6 | 12/12 |
 
-![Both servers responding again after recovery](screenshots/05-web01-recovered.webp)
+![Both servers responding again after recovery](05-web01-recovered.webp)
 
 ## Cleanup
 
 I deleted the lab resource group and verified its removal with `az group exists --name rg-p15-load-balancer`. The result was `false`.
 
-![Resource group deletion and verification](screenshots/06-cleanup-verified.webp)
+![Resource group deletion and verification](06-cleanup-verified.webp)
